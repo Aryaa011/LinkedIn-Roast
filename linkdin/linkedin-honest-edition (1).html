@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LinkedIn — Honest Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Playfair+Display:wght@700&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #0A66C2;
+    --blue-dark: #0D4F96;
+    --red: #E24B4A;
+    --red-dark: #A32D2D;
+    --red-light: #FFF5F5;
+    --red-border: #F09595;
+    --bg: #F3F2EF;
+    --surface: #ffffff;
+    --surface2: #f9f9f7;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --text: #1a1a1a;
+    --text2: #555;
+    --text3: #888;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .logo-badge {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .honest-tag {
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    max-width: 680px;
+    margin: 0 auto 1.25rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 1.1rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* PHOTO + FIELDS ROW */
+  .photo-fields-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .webcam-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .cam-ring {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 2.5px solid var(--blue);
+    overflow: hidden;
+    background: var(--surface2);
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .cam-ring:hover { border-color: var(--blue-dark); }
+
+  .cam-ring video,
+  .cam-ring canvas,
+  .cam-ring .snap-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 50%;
+  }
+
+  .cam-ring .snap-img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cam-hint-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .countdown-badge {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+    color: #fff;
+    border-radius: 50%;
+    z-index: 5;
+    display: none;
+  }
+
+  .retake-btn {
+    font-size: 11px;
+    color: var(--blue);
+    background: none;
+    border: 0.5px solid var(--blue);
+    border-radius: 20px;
+    padding: 3px 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: none;
+  }
+
+  .cam-note {
+    font-size: 10px;
+    color: var(--text3);
+    text-align: center;
+    max-width: 90px;
+    line-height: 1.4;
+  }
+
+  /* FORM */
+  .fields-col { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+
+  .field label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.3px;
+  }
+
+  .field input,
+  .field textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 8px 11px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    color: var(--text);
+    width: 100%;
+    resize: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(10,102,194,0.12);
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ROAST BUTTON */
+  .roast-btn {
+    display: block;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 2px 10px rgba(226,75,74,0.3);
+  }
+  .roast-btn:hover { background: var(--red-dark); }
+  .roast-btn:active { transform: scale(0.99); }
+  .roast-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* LOADING */
+  .loading-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+    display: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .loading-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .loading-msg {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 14px;
+    min-height: 20px;
+    transition: opacity 0.3s;
+  }
+
+  .bar-track {
+    height: 3px;
+    background: #eee;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  .loading-sub { font-size: 12px; color: var(--text3); }
+
+  /* RESULTS */
+  .results {
+    max-width: 680px;
+    margin: 0 auto;
+    display: none;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* PROFILE HEADER CARD */
+  .profile-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .profile-banner {
+    height: 72px;
+    background: linear-gradient(135deg, #0A66C2 0%, #0D4F96 100%);
+    position: relative;
+  }
+
+  .profile-banner::after {
+    content: 'HONEST EDITION';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .profile-body { padding: 0 1.25rem 1.25rem; }
+
+  .profile-top-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: -36px;
+    margin-bottom: 14px;
+  }
+
+  .profile-photo-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    background: var(--surface2);
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+
+  .profile-photo-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .profile-initials {
+    width: 100%;
+    height: 100%;
+    background: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .profile-info { padding-bottom: 4px; }
+  .profile-name { font-size: 20px; font-weight: 500; margin-bottom: 2px; }
+  .profile-honest-headline {
+    font-size: 13px;
+    color: var(--red);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* ROAST BLOCKS */
+  .roast-block {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .roast-block.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .roast-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+  }
+
+  .roast-category {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red-dark);
+    margin-bottom: 8px;
+  }
+
+  .roast-original {
+    font-size: 12px;
+    color: var(--text3);
+    text-decoration: line-through;
+    font-style: italic;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+
+  .roast-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  /* SCORE */
+  .score-card {
+    background: var(--red-light);
+    border: 0.5px solid var(--red-border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(226,75,74,0.08);
+  }
+
+  .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    color: var(--red-dark);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .score-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #993556;
+    margin-bottom: 14px;
+  }
+
+  .verdict-line {
+    font-size: 15px;
+    color: var(--text);
+    font-style: italic;
+    line-height: 1.65;
+    max-width: 480px;
+    margin: 0 auto;
+    border-top: 0.5px solid var(--red-border);
+    padding-top: 14px;
+  }
+
+  /* THERAPY */
+  .therapy-block {
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .therapy-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .therapy-text {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+
+  /* ACTIONS */
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .action-btn {
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 13px;
+    font-size: 13px;
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-align: center;
+  }
+
+  .action-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .action-btn.primary {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+
+  .action-btn.primary:hover { opacity: 0.85; }
+
+  /* FLASH */
+  .flash {
+    position: fixed; inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: opacity 0.06s;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 520px) {
+    .two-col { grid-template-columns: 1fr; }
+    .photo-fields-row { flex-direction: column; align-items: center; }
+    .fields-col { width: 100%; }
+    .action-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-wrap">
+    <div class="logo-badge">in</div>
+    <div class="honest-tag">Honest Edition</div>
+  </div>
+  <div class="header-sub">Your personal brand deserves the truth.</div>
+</div>
+
+<!-- FORM CARD -->
+<div class="card" id="formCard">
+  <div class="section-label">Build your profile</div>
+
+  <div class="photo-fields-row">
+    <div class="webcam-col">
+      <div class="cam-ring" id="camRing" onclick="handleCamClick()">
+        <video id="camVideo" autoplay muted playsinline></video>
+        <canvas id="camCanvas" style="display:none"></canvas>
+        <div class="cam-hint-overlay" id="camHint">Click to<br>take photo</div>
+        <div class="countdown-badge" id="countdownBadge"></div>
+      </div>
+      <button class="retake-btn" id="retakeBtn" onclick="retakePhoto()">Retake</button>
+      <div class="cam-note">Live webcam — click circle to snap</div>
+    </div>
+
+    <div class="fields-col">
+      <div class="two-col">
+        <div class="field">
+          <label>Full name</label>
+          <input id="fName" placeholder="Rahul Sharma" />
+        </div>
+        <div class="field">
+          <label>Job title</label>
+          <input id="fTitle" placeholder="Senior Associate" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Company</label>
+        <input id="fCompany" placeholder="TechCorp Solutions Pvt Ltd" />
+      </div>
+      <div class="field">
+        <label>Headline</label>
+        <input id="fHeadline" placeholder="Passionate about impact | Thought leader | Coffee enthusiast" />
+      </div>
+    </div>
+  </div>
+
+  <div class="field" style="margin-bottom:10px">
+    <label>About / Bio</label>
+    <textarea id="fBio" rows="3" placeholder="I am a dynamic professional with 5+ years driving synergistic outcomes in agile environments..."></textarea>
+  </div>
+
+  <div class="two-col">
+    <div class="field">
+      <label>Skills (comma separated)</label>
+      <input id="fSkills" placeholder="Leadership, Synergy, Excel, Communication" />
+    </div>
+    <div class="field">
+      <label>Top achievement</label>
+      <input id="fAchievement" placeholder="Increased revenue by 300% (approximately)" />
+    </div>
+  </div>
+</div>
+
+<button class="roast-btn" id="roastBtn" onclick="startRoast()">☠ Roast me — no mercy</button>
+
+<!-- LOADING -->
+<div class="loading-card" id="loadingCard">
+  <div class="loading-icon">🔍</div>
+  <div class="loading-msg" id="loadingMsg">Synergising your core competencies...</div>
+  <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+  <div class="loading-sub">Preparing your honest professional brand...</div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+
+  <div class="profile-card">
+    <div class="profile-banner"></div>
+    <div class="profile-body">
+      <div class="profile-top-row">
+        <div class="profile-photo-circle" id="profilePhotoCircle">
+          <div class="profile-initials" id="profileInitials"></div>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name" id="rName"></div>
+          <div class="profile-honest-headline" id="rHonestHeadline"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="roast-block" id="rb1">
+    <div class="roast-category">Headline rewrite</div>
+    <div class="roast-original" id="rOrigHeadline"></div>
+    <div class="roast-text" id="rHeadline"></div>
+  </div>
+
+  <div class="roast-block" id="rb2">
+    <div class="roast-category">Bio rewrite</div>
+    <div class="roast-original" id="rOrigBio"></div>
+    <div class="roast-text" id="rBio"></div>
+  </div>
+
+  <div class="roast-block" id="rb3">
+    <div class="roast-category">Skills reality check</div>
+    <div class="roast-text" id="rSkills"></div>
+  </div>
+
+  <div class="roast-block" id="rb4">
+    <div class="roast-category">Job title translation</div>
+    <div class="roast-text" id="rTitle"></div>
+  </div>
+
+  <div class="roast-block" id="rb5">
+    <div class="roast-category">Achievement debunked</div>
+    <div class="roast-original" id="rOrigAchievement"></div>
+    <div class="roast-text" id="rAchievement"></div>
+  </div>
+
+  <div class="score-card">
+    <div class="score-number" id="rScore">—</div>
+    <div class="score-label">Professional Delusion Score</div>
+    <div class="verdict-line" id="rVerdict"></div>
+  </div>
+
+  <div class="therapy-block">
+    <div class="therapy-label">Therapy recommendation</div>
+    <div class="therapy-text" id="rTherapy"></div>
+  </div>
+
+  <div class="action-row">
+    <button class="action-btn" onclick="copyRoast()">Copy roast</button>
+    <button class="action-btn primary" onclick="resetForm()">Roast someone else</button>
+  </div>
+
+</div>
+
+<div class="flash" id="flash"></div>
+
+<script>
+let photoDataUrl = null;
+let videoStream = null;
+let photoTaken = false;
+let countdownTimer = null;
+
+const loadingLines = [
+  'Synergising your core competencies...',
+  'Quantifying your thought leadership...',
+  'Auditing your passion for impact...',
+  'Calculating meetings attended vs decisions made...',
+  'Cross-referencing skills with mum\'s endorsements...',
+  'Running diagnostic on delusion index...',
+  'Consulting your career therapist...',
+  'Preparing uncomfortable truths...',
+];
+
+async function initCam() {
+  try {
+    videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    const vid = document.getElementById('camVideo');
+    vid.srcObject = videoStream;
+    await vid.play();
+  } catch(e) {
+    document.getElementById('camHint').textContent = 'No camera available';
+  }
+}
+
+function handleCamClick() {
+  if (photoTaken) return;
+  if (countdownTimer) return;
+  let n = 3;
+  const badge = document.getElementById('countdownBadge');
+  badge.style.display = 'flex';
+  badge.textContent = n;
+  countdownTimer = setInterval(() => {
+    n--;
+    if (n > 0) { badge.textContent = n; return; }
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+    badge.style.display = 'none';
+    snapPhoto();
+  }, 800);
+}
+
+function snapPhoto() {
+  const vid = document.getElementById('camVideo');
+  const canvas = document.getElementById('camCanvas');
+  canvas.width = 200; canvas.height = 200;
+  const ctx = canvas.getContext('2d');
+  ctx.save(); ctx.scale(-1,1); ctx.drawImage(vid, -200, 0, 200, 200); ctx.restore();
+
+  const fl = document.getElementById('flash');
+  fl.style.opacity = 1;
+  setTimeout(() => fl.style.opacity = 0, 100);
+
+  photoDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+  const existing = document.getElementById('snapImg');
+  if (existing) existing.remove();
+  const img = document.createElement('img');
+  img.id = 'snapImg';
+  img.src = photoDataUrl;
+  img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:3';
+  document.getElementById('camRing').appendChild(img);
+
+  document.getElementById('camHint').style.display = 'none';
+  document.getElementById('retakeBtn').style.display = 'block';
+  if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+  photoTaken = true;
+}
+
+function retakePhoto() {
+  photoTaken = false;
+  photoDataUrl = null;
+  const snap = document.getElementById('snapImg');
+  if (snap) snap.remove();
+  document.getElementById('camHint').style.display = 'flex';
+  document.getElementById('retakeBtn').style.display = 'none';
+  initCam();
+}
+
+async function startRoast() {
+  const name        = document.getElementById('fName').value.trim() || 'Unnamed Professional';
+  const title       = document.getElementById('fTitle').value.trim() || 'Senior Something';
+  const company     = document.getElementById('fCompany').value.trim() || 'Some Company';
+  const headline    = document.getElementById('fHeadline').value.trim() || 'Passionate about impact';
+  const bio         = document.getElementById('fBio').value.trim() || 'Dynamic professional driving synergies';
+  const skills      = document.getElementById('fSkills').value.trim() || 'Leadership, Excel';
+  const achievement = document.getElementById('fAchievement').value.trim() || 'Drove growth';
+
+  document.getElementById('formCard').style.display = 'none';
+  document.getElementById('roastBtn').style.display = 'none';
+  const lc = document.getElementById('loadingCard');
+  lc.style.display = 'block';
+
+  let idx = 0, pct = 0;
+  const bar = document.getElementById('barFill');
+  const msgEl = document.getElementById('loadingMsg');
+  const ticker = setInterval(() => {
+    idx = (idx + 1) % loadingLines.length;
+    msgEl.style.opacity = 0;
+    setTimeout(() => { msgEl.textContent = loadingLines[idx]; msgEl.style.opacity = 1; }, 200);
+    pct = Math.min(pct + 12, 88);
+    bar.style.width = pct + '%';
+  }, 1000);
+
+  const prompt = `Roast this LinkedIn profile as a savage no-mercy comedian. Be SPECIFIC to their exact words. Return ONLY a JSON object, no markdown, no extra text.
+
+Name: ${name}
+Title: ${title} at ${company}
+Headline: ${headline}
+Bio: ${bio}
+Skills: ${skills}
+Achievement: ${achievement}
+
+JSON format:
+{"honest_headline":"savage rewrite of their headline in max 12 words","bio_roast":"2-3 sentences brutally honest HR audit of their exact bio","skills_roast":"translate each of their skills into what it actually means day-to-day","title_roast":"what they actually do minute by minute in their job","achievement_roast":"2 sentences debunking their achievement claim, pointing out every weasel word","verdict":"one devastating quotable line summing up their professional existence","score":6,"therapy":"2 sentences prescribing specific therapy based on their profile"}`;
+
+  let data;
+  try {
+    const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt));
+    const raw = await res.text();
+    console.log('Pollinations raw:', raw.substring(0, 300));
+    let parsed = null;
+    const jsonMatch = raw.match(/\{[\s\S]*?\}/);
+    if (jsonMatch) {
+      try { parsed = JSON.parse(jsonMatch[0]); } catch(e2) {}
+    }
+    if (!parsed) {
+      try { parsed = JSON.parse(raw.trim()); } catch(e3) {}
+    }
+    data = parsed;
+  } catch(e) {
+    console.log('Fetch error:', e);
+    data = null;
+  }
+
+  if (!data || !data.honest_headline) {
+    const skillList = skills.split(',').map(s => s.trim());
+    const skillRoasts = skillList.map(s => {
+      const lower = s.toLowerCase();
+      if (lower.includes('leadership')) return `${s}: sends motivational quotes to the team WhatsApp at 7am, unmuted`;
+      if (lower.includes('excel')) return `${s}: can do VLOOKUP 60% of the time, every time`;
+      if (lower.includes('communication')) return `${s}: replies to emails with "as per my last email"`;
+      if (lower.includes('synergy')) return `${s}: genuinely does not know what this means`;
+      if (lower.includes('management')) return `${s}: schedules meetings to discuss the meetings`;
+      if (lower.includes('creative')) return `${s}: once changed the font in a presentation`;
+      if (lower.includes('team')) return `${s}: says "we" for wins and emails for blame`;
+      return `${s}: listed but not demonstrated`;
+    }).join('. ');
+
+    data = {
+      honest_headline: `"${headline}" — said while refreshing LinkedIn notifications`,
+      bio_roast: `${name} opens with "${bio.substring(0,40)}..." — a sentence so packed with optimism it has no room for specifics. The word "passionate" appears, doing the heavy lifting for an entire career's worth of unclear outcomes. HR has read this before. HR has moved on.`,
+      skills_roast: skillRoasts,
+      title_roast: `${title} at ${company}: arrives at standup, says "no blockers", returns to inbox. Forwards three things to the "relevant person." Attends a meeting about a meeting. Closes laptop 90 seconds before official end time.`,
+      achievement_roast: `"${achievement}" — a claim so carefully worded it is legally unverifiable. Every number in this sentence is load-bearing and structurally unsound. The auditors have questions.`,
+      verdict: `${name} is the human equivalent of a Terms & Conditions page — technically present, never fully read, always agreed to by accident.`,
+      score: 7,
+      therapy: `Recommended: a 12-week Buzzword Detox (inpatient, residential). Follow-up: one session of "telling someone what you actually do without using the words impact, passionate, or leverage."`
+    };
+  }
+
+  clearInterval(ticker);
+  bar.style.width = '100%';
+  await new Promise(r => setTimeout(r, 400));
+  lc.style.display = 'none';
+
+  document.getElementById('rName').textContent = name;
+  document.getElementById('rHonestHeadline').textContent = data.honest_headline;
+  document.getElementById('rOrigHeadline').textContent = headline;
+  document.getElementById('rHeadline').textContent = data.honest_headline;
+  document.getElementById('rOrigBio').textContent = bio.length > 100 ? bio.substring(0,100)+'...' : bio;
+  document.getElementById('rBio').textContent = data.bio_roast;
+  document.getElementById('rSkills').textContent = data.skills_roast;
+  document.getElementById('rTitle').textContent = data.title_roast;
+  document.getElementById('rOrigAchievement').textContent = achievement;
+  document.getElementById('rAchievement').textContent = data.achievement_roast;
+  document.getElementById('rScore').textContent = (data.score || 7) + '/10';
+  document.getElementById('rVerdict').textContent = data.verdict;
+  document.getElementById('rTherapy').textContent = data.therapy;
+
+  const initials = name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+  if (photoDataUrl) {
+    const pc = document.getElementById('profilePhotoCircle');
+    pc.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = photoDataUrl;
+    pc.appendChild(img);
+  } else {
+    document.getElementById('profileInitials').textContent = initials;
+  }
+
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'flex';
+
+  const blocks = document.querySelectorAll('.roast-block');
+  blocks.forEach((b, i) => {
+    setTimeout(() => b.classList.add('visible'), 100 + i * 120);
+  });
+
+  resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyRoast() {
+  const name = document.getElementById('rName').textContent;
+  const score = document.getElementById('rScore').textContent;
+  const verdict = document.getElementById('rVerdict').textContent;
+  const headline = document.getElementById('rHeadline').textContent;
+  const bio = document.getElementById('rBio').textContent;
+  const therapy = document.getElementById('rTherapy').textContent;
+  const text = `LinkedIn Honest Edition\n━━━━━━━━━━━━━━━━━━━━\n${name}\n\nHonest headline:\n"${headline}"\n\nBio (actual):\n${bio}\n\nVerdict:\n"${verdict}"\n\nProfessional Delusion Score: ${score}\n\nTherapy: ${therapy}\n\n— linkedin-honest-edition.html`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.action-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy roast', 2000);
+  });
+}
+
+function resetForm() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('formCard').style.display = 'block';
+  document.getElementById('roastBtn').style.display = 'block';
+  document.querySelectorAll('.roast-block').forEach(b => b.classList.remove('visible'));
+  photoTaken = false;
+  photoDataUrl = null;
+  const snap = document.getElementById('snapImg');
+  if (snap) snap.remove();
+  document.getElementById('camHint').style.display = 'flex';
+  document.getElementById('retakeBtn').style.display = 'none';
+  initCam();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+initCam();
+</script>
+</body>
+</html>
